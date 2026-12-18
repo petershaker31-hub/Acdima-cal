@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>حاسبة خصومات أكديما</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حاسبة أكديما">
+<meta name="theme-color" content="#4f8b7d">
+<style>
+  :root{
+    --page:#f4efec; --raised:#efe9e6; --ink:#251f21; --ink2:#6b6260;
+    --teal:#4f8b7d; --teal-soft:rgba(115,168,154,.14); --hair:rgba(37,31,33,.12);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--page); color:var(--ink);
+    font-family:"SF Arabic","Geeza Pro","Segoe UI",system-ui,-apple-system,"Noto Naskh Arabic","Noto Sans Arabic",sans-serif;
+    font-size:15px; line-height:1.55; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:640px; margin:0 auto; padding:28px 18px 56px; display:flex; flex-direction:column; gap:30px}
+  .brand{display:block; width:100%; max-width:240px; height:auto; margin:0 0 14px}
+  .hd h1{margin:0; font-size:27px; line-height:1.25; font-weight:600; letter-spacing:-.01em}
+  .hd-fact{margin:6px 0 0; font-size:13px; color:var(--teal); font-weight:600}
+  .hd-intro{margin:12px 0 0; font-size:14px; color:var(--ink2); line-height:1.6}
+  .grp{display:flex; flex-direction:column; gap:10px}
+  .grp-label{margin:0; font-size:12px; font-weight:600; color:var(--ink2); letter-spacing:.02em}
+  .grp-head{margin:0; font-size:20px; font-weight:600; line-height:1.3}
+  .picked{display:flex; flex-direction:column; gap:3px}
+  .picked-name{font-size:19px; font-weight:600; line-height:1.3}
+  .picked-meta{font-size:13px; color:var(--ink2)}
+  .picked-note{margin-top:6px; padding:8px 10px; border-radius:10px; background:var(--raised); font-size:12px; line-height:1.55; color:var(--ink2)}
+  .actions{display:flex; flex-wrap:wrap; gap:8px}
+  .btn{font:inherit; font-size:13px; line-height:1; min-height:38px; padding:0 14px; border-radius:999px; cursor:pointer}
+  .btn-sec{border:1px solid var(--hair); background:#fff; color:var(--ink)}
+  .btn-ghost{border:1px solid transparent; background:none; color:var(--ink2)}
+  .quick{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{min-height:40px; padding:0 15px; border:1px solid var(--hair); border-radius:999px; background:#fff; color:var(--ink); font:inherit; font-size:13px; line-height:1; cursor:pointer}
+  .chip.is-on{background:var(--teal); border-color:var(--teal); color:#fff; font-weight:600}
+  .picker{display:flex; flex-direction:column; gap:8px}
+  .list{display:flex; flex-direction:column; max-height:360px; overflow-y:auto; padding:4px; border:1px solid var(--hair); border-radius:16px; background:#fff; -webkit-overflow-scrolling:touch}
+  .item{display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:center; min-height:48px; padding:10px 12px; border:0; border-radius:12px; background:none; text-align:start; font:inherit; color:var(--ink); cursor:pointer}
+  .item.is-on{background:var(--teal-soft)}
+  .item.is-on .item-name{color:var(--teal)}
+  .item-name{font-size:14px; font-weight:600}
+  .item-meta{grid-column:1; font-size:12px; color:var(--ink2)}
+  .item-price{grid-row:1 / span 2; grid-column:2; font-size:14px; font-weight:600; white-space:nowrap}
+  .form{display:flex; flex-direction:column; gap:14px; padding:16px 14px; border:1px solid var(--hair); border-radius:20px; background:#fff}
+  .field{display:flex; flex-direction:column; gap:6px}
+  .lbl{font-size:12px; font-weight:600; color:var(--ink2)}
+  .inp{font:inherit; font-size:16px; color:var(--ink); background:var(--page); border:1px solid var(--hair); border-radius:12px; padding:11px 12px; width:100%; min-height:46px}
+  .inp:focus{outline:2px solid rgba(115,168,154,.55); outline-offset:1px; border-color:transparent}
+  .block{display:flex; flex-direction:column; gap:8px; padding-top:14px; border-top:1px solid var(--hair)}
+  .chips{display:flex; flex-wrap:wrap; gap:7px}
+  .hint{font-size:12px; line-height:1.5; color:var(--ink2)}
+  .cap{margin:0; font-size:12px; line-height:1.5; color:var(--ink2)}
+  .readout{display:flex; flex-direction:column; gap:2px; padding:10px 14px 12px; border:1px dashed rgba(115,168,154,.55); border-radius:14px; background:rgba(115,168,154,.08)}
+  .ro-label{font-size:12px; font-weight:600; color:var(--ink2)}
+  .ro-value{font-size:20px; font-weight:600; color:var(--teal)}
+  .ro-sub{font-size:11px; line-height:1.45; color:var(--ink2)}
+  .hero{display:flex; flex-direction:column; gap:2px; padding:18px 20px 16px; border-radius:22px; background:linear-gradient(155deg,rgba(115,168,154,.32),rgba(115,168,154,.10))}
+  .hero-label{font-size:13px; color:var(--ink2)}
+  .hero-value{font-size:32px; line-height:1.15; font-weight:600; color:var(--teal); letter-spacing:-.02em}
+  .hero-sub{font-size:13px; color:var(--ink2)}
+  .hero-rule{display:block; height:1px; margin:12px 0 10px; background:rgba(37,31,33,.10)}
+  .hero-unit{font-size:24px; line-height:1.2; font-weight:600}
+  .grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0 4px}
+  .cell{display:flex; flex-direction:column; gap:3px; padding:12px 14px; border-radius:16px; background:var(--raised)}
+  .cell-label{font-size:12px; line-height:1.35; color:var(--ink2)}
+  .cell-value{font-size:19px; font-weight:600}
+  .teal{color:var(--teal)}
+  .cell-sub{font-size:11px; line-height:1.35; color:var(--ink2)}
+  .rows{margin:10px 0 0; padding:0}
+  .row{display:flex; align-items:baseline; justify-content:space-between; gap:14px; padding:11px 0; border-bottom:1px solid var(--hair)}
+  .row:last-child{border-bottom:0}
+  .row-name{font-size:14px}
+  .row-detail{display:block; font-size:11px; color:var(--ink2); margin-top:2px}
+  .row-value{font-size:14px; font-weight:600; white-space:nowrap}
+  .callout{padding:16px 18px; border-radius:18px; background:rgba(255,255,255,.7); border:1px solid var(--hair)}
+  .callout-title{margin:0 0 6px; font-size:13px; font-weight:600}
+  .callout p{margin:0 0 8px; font-size:13px; line-height:1.65; color:var(--ink2)}
+  .callout p:last-child{margin-bottom:0}
+  .bullets{margin:0; padding-inline-start:18px; font-size:13px; line-height:1.7; color:var(--ink2)}
+  .bullets li{margin-bottom:4px}
+  a{color:var(--teal)}
+  .foot{font-size:12px; line-height:1.6; color:var(--ink2)}
+  @media (max-width:380px){
+    .grid{grid-template-columns:1fr}
+    .hero-value{font-size:28px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <img class="brand" src="ait-logo.png" alt="ACDIMA International Trading" onerror="this.style.display='none'">
+    <h1>حاسبة خصومات أكديما</h1>
+    <p class="hd-fact" id="hdFact"></p>
+    <p class="hd-intro">اختار الصنف، حدّد عدد العلب والخصم، واطلع على تكلفة العلبة وصافي الطلب والبونص وربح الصيدلية.</p>
+  </header>
+
+  <section class="grp">
+    <p class="grp-label">الخطوة ١</p>
+    <h2 class="grp-head">الصنف</h2>
+    <div class="picked">
+      <span class="picked-name" id="pickedName"></span>
+      <span class="picked-meta" id="pickedMeta"></span>
+      <span class="picked-note" id="pickedNote" hidden></span>
+    </div>
+    <div class="actions">
+      <button class="btn btn-sec" id="togglePicker" type="button">غيّر الصنف</button>
+      <button class="btn btn-ghost" id="customBtn" type="button">صنف مش في القائمة</button>
+      <button class="btn btn-ghost" id="resetBtn" type="button" hidden>رجّع سعر القائمة</button>
+    </div>
+    <div class="field" id="customWrap" hidden>
+      <label class="lbl" for="customName">اسم الصنف</label>
+      <input class="inp" id="customName" type="text" autocomplete="off">
+    </div>
+    <div class="quick" id="quick"></div>
+    <div class="picker" id="picker" hidden>
+      <div class="field">
+        <label class="lbl" for="query">دوّر بالاسم</label>
+        <input class="inp" id="query" type="text" autocomplete="off">
+      </div>
+      <p class="cap" id="count"></p>
+      <div class="list" id="list"></div>
+    </div>
+  </section>
+
+  <section class="grp">
+    <p class="grp-label">الخطوة ٢</p>
+    <h2 class="grp-head">الحساب</h2>
+    <div class="form">
+      <div class="field">
+        <label class="lbl" for="f-price">سعر العلبة اللي بتحسب عليه</label>
+        <input class="inp" id="f-price" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="lbl" for="f-pub">سعر الجمهور للعلبة (اللي الصيدلية بتبيع بيه)</label>
+        <input class="inp" id="f-pub" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="lbl" for="f-qty">عدد العلب</label>
+        <input class="inp" id="f-qty" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="block">
+        <span class="lbl">خصم الصيدلية</span>
+        <div class="chips" id="discChips"></div>
+        <div class="field">
+          <label class="lbl" for="f-disc">نسبة الخصم ٪</label>
+          <input class="inp" id="f-disc" type="text" inputmode="decimal" autocomplete="off">
+        </div>
+      </div>
+      <div class="block">
+        <div class="field">
+          <label class="lbl" for="f-cash">خصم نقدي للتحويل لعلب ٪</label>
+          <input class="inp" id="f-cash" type="text" inputmode="decimal" autocomplete="off">
+        </div>
+        <div class="readout">
+          <span class="ro-label">الخصم النقدي بعلب</span>
+          <span class="ro-value" id="cashBoxes">مش محسوب</span>
+          <span class="ro-sub" id="cashHint"></span>
+        </div>
+      </div>
+      <div class="block">
+        <div class="field">
+          <label class="lbl" for="f-bonus">علب بونص مجاناً في الطلب</label>
+          <input class="inp" id="f-bonus" type="text" inputmode="decimal" autocomplete="off">
+        </div>
+        <span class="hint">مثال: طلب 100 علبة ببونص 10+2 يعني 20 علبة مجاناً.</span>
+      </div>
+      <p class="cap" id="saveMsg" hidden></p>
+    </div>
+  </section>
+
+  <section class="grp">
+    <p class="grp-label">الخطوة ٣</p>
+    <h2 class="grp-head">النتيجة</h2>
+    <div class="hero">
+      <span class="hero-label">الصافي اللي بتدفعه الصيدلية</span>
+      <span class="hero-value" id="netValue"></span>
+      <span class="hero-sub" id="netSub"></span>
+      <span class="hero-rule"></span>
+      <span class="hero-label">تكلفة العلبة الواحدة بعد الخصم والبونص</span>
+      <span class="hero-unit" id="unitValue"></span>
+      <span class="hero-sub" id="unitSub"></span>
+    </div>
+    <div class="grid">
+      <div class="cell">
+        <span class="cell-label">خصم العلبة بعد البونص</span>
+        <span class="cell-value teal" id="effValue"></span>
+        <span class="cell-sub" id="effSub"></span>
+      </div>
+      <div class="cell">
+        <span class="cell-label">تكلفة العلبة بعد الخصم</span>
+        <span class="cell-value" id="pharmValue"></span>
+        <span class="cell-sub" id="pharmSub"></span>
+      </div>
+      <div class="cell">
+        <span class="cell-label">ربح الصيدلية من الطلب</span>
+        <span class="cell-value" id="profitValue"></span>
+        <span class="cell-sub">لو باعت بسعر الجمهور</span>
+      </div>
+      <div class="cell">
+        <span class="cell-label">تكلفة العلبة بعد الخصم والبونص</span>
+        <span class="cell-value" id="unitCellValue"></span>
+        <span class="cell-sub" id="unitCellSub"></span>
+      </div>
+    </div>
+    <dl class="rows" id="rows"></dl>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn btn-sec" id="copyBtn" type="button">انسخ الحساب</button>
+    </div>
+    <p class="cap">ربح الصيدلية محسوب على إنها بتبيع بسعر الجمهور.</p>
+  </section>
+
+  <div class="callout">
+    <p class="callout-title">قبل ما تعتمد الرقم</p>
+    <p>الأسعار دي منشورة على مواقع صيدليات وأدلة أدوية، مش قائمة أسعار رسمية من الشركة ولا من هيئة الدواء. ولو مصدرين مختلفين في صنف، بنكتب السعر المنشور وبنقول المصدر التاني بيعرض كام. لو عندك سعر أكديما الحالي، اكتبه في خانة السعر.</p>
+    <p class="cap">الخصومات اللي بتظهر مبدئية وقابلة للتعديل، ومش شروط من الشركة.</p>
+  </div>
+
+  <section class="grp">
+    <p class="grp-label">مصادر الأسعار</p>
+    <ul class="bullets">
+      <li>قائمة أصناف أكديما إنترناشيونال بأسعارها المنشورة على موقع صيدلية أونلاين.</li>
+      <li>صيدليات لوتس وسيف وتداوي: تحقق من أسعار عيّنة من الأصناف.</li>
+      <li>أسعار أوميجا وفالجستريل وأصناف تانية من مواقع Dose Drugs وDrug Zoom وDwaPrices.</li>
+      <li>Drug Eye (عين الدواء) من التجمع الصيدلي المصري: مطابقة أسعار ومراجعة أسماء وأحجام العبوات.</li>
+    </ul>
+    <p class="cap"><a href="https://pharonline.com/company/acdima-international-trading-ait-135" target="_blank" rel="noopener">قائمة صيدلية أونلاين</a> · <a href="http://www.drugeye.pharorg.com/drugeyeapp/android-search/drugeye-android-live-go.aspx?gname=2302alto" target="_blank" rel="noopener">Drug Eye</a></p>
+  </section>
+
+  <footer class="foot">
+    الأسعار اتجمعت من مصادر منشورة واتأكدت في 18 ديسمبر 2026. الحاسبة أداة حساب بس، ومش بديل عن تأكيد السعر مع الشركة.
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CATALOG = [{"id":"adrenocortine","ar":"أدرينوكورتين","en":"Adrenocortine","conc":"1 مجم/مل","form":"حقن","price":80,"disc":20},{"id":"acdisteron","ar":"أكديستيرون","en":"Acdisteron","conc":"25 مجم","form":"قرص","price":229,"disc":20},{"id":"altamofen","ar":"ألتاموفين","en":"Altamofen","conc":"10 مجم","form":"قرص","price":63,"disc":20},{"id":"amikacin","ar":"أميكاسين","en":"Amikacin","conc":"250 مجم/100 مل","form":"بخاخ","price":53,"disc":20},{"id":"oseltamivir","ar":"أوسيلتاميفير","en":"Oseltamivir","conc":"75 مجم","form":"كبسول","price":288,"disc":20},{"id":"ovagestone","ar":"أوفاجستون","en":"Ovagestone","conc":"10 مجم","form":"قرص","price":66,"disc":20},{"id":"ovutroz","ar":"أوفوتروز","en":"Ovutroz","conc":"2.5 مجم","form":"قرص","price":196.5,"disc":20},{"id":"octrajet","ar":"أوكتراجيت","en":"Octrajet","conc":"100 ميكروجرام","form":"حقن","price":54,"disc":20},{"id":"oxyprogest","ar":"أوكسيبروجست","en":"Oxyprogest","conc":"150 مجم/مل","form":"حقن","price":29,"disc":20},{"id":"omega-ait","ar":"أوميجا إيه آي تي","en":"Omega A.I.T","conc":"","form":"30 كبسولة","price":175,"disc":25},{"id":"indomethacin-ait","ar":"إندوميثاسين-إيه آي تي","en":"Indomethacin-AIT","conc":"10 مجم","form":"بخاخ","price":46,"disc":20},{"id":"ipanten","ar":"إيبانتين","en":"IPANTEN","conc":"30 مجم/5 مل","form":"معلق","price":13.5,"disc":20},{"id":"ipanten-100-mg","ar":"إيبانتين 100 مجم","en":"Ipanten 100 mg","conc":"100 مجم","form":"كبسول","price":51,"disc":20},{"id":"ipanten-50-mg","ar":"إيبانتين 50 مجم","en":"IPANTEN 50 mg","conc":"50 مجم","form":"كبسول","price":35,"disc":20},{"id":"ethinaterone","ar":"إيثيناتيرون","en":"Ethinaterone","conc":"","form":"قرص","price":220,"disc":20},{"id":"ait-isoflurane-ait","ar":"إيزوفلوران","en":"AIT Isoflurane AIT","conc":"99.9 مل","form":"سائل استنشاق","price":693,"disc":20},{"id":"imipramine","ar":"إيميبرامين","en":"IMIPRAMINE","conc":"25 مجم","form":"قرص","price":52.5,"disc":20},{"id":"balmentol","ar":"بالمنتول","en":"Balmentol","conc":"","form":"بخاخ","price":40.5,"disc":20},{"id":"praziquantel-ait","ar":"برازيكوانتيل إيه آي تي","en":"PRAZIQUANTEL AIT","conc":"600 مجم","form":"قرص","price":6.25,"disc":20},{"id":"progesterone-ait-100-mg-2ml","ar":"بروجستيرون - إيه آي تي 100 مجم/2 مل","en":"Progesterone – AIT 100 mg/2ml","conc":"100 مجم/2 مل","form":"حقن","price":160,"disc":20,"note":"العلبة 10 أمبولات. السعر المنشور 160."},{"id":"progesterone-ait-50-mg","ar":"بروجستيرون - إيه آي تي 50 ملجم","en":"Progesterone -AIT 50 mg","conc":"50 مجم/مل","form":"حقن","price":17,"disc":20},{"id":"prematogest","ar":"بريما توجيست","en":"Prematogest","conc":"250 مجم/مل","form":"حقن","price":110,"disc":20},{"id":"pencilong","ar":"بنسيلونج","en":"Pencilong","conc":"1200000 i.u vial","form":"حقن","price":25,"disc":20},{"id":"bivatracin","ar":"بيفاتراسين","en":"Bivatracin","conc":"","form":"بخاخ","price":83,"disc":20},{"id":"bivacyn","ar":"بيفاسين","en":"Bivacyn","conc":"","form":"150 جم بخاخ بودرة","price":28.8,"disc":20},{"id":"bemethrasol","ar":"بيميثرا سول","en":"Bemethrasol","conc":"0.12 جم / 100 مل","form":"بخاخ","price":49,"disc":20},{"id":"trivatracin","ar":"تريفاتراسين","en":"Trivatracin","conc":"","form":"بخاخ بودرة","price":60,"disc":20},{"id":"terbafenol","ar":"تيربافينول","en":"Terbafenol","conc":"1 جم / 100 مل","form":"بخاخ","price":30,"disc":20},{"id":"testeriol","ar":"تيستيريول","en":"Testeriol","conc":"750 ميكروجرام","form":"حقن 3 مل","price":75,"disc":20,"note":"Drug Eye بيعرض 112 للعلبة. السعر المنشور هنا 75."},{"id":"gestranil","ar":"جيسترنيل","en":"Gestranil","conc":"","form":"قرص","price":54,"disc":20},{"id":"drospiva","ar":"دروسبيفا","en":"Drospiva","conc":"","form":"قرص","price":62,"disc":20},{"id":"dimaklaric","ar":"ديماكلاريك","en":"Dimaklaric","conc":"","form":"قرص","price":51,"disc":20},{"id":"demancortil","ar":"ديمانكورتيل","en":"Demancortil","conc":"","form":"حقن","price":96,"disc":20,"note":"Drug Eye بيعرض 24 للأمبول. السعر المنشور هنا 96."},{"id":"dinonosis","ar":"دينونوسيس","en":"Dinonosis","conc":"2 مجم","form":"قرص","price":187,"disc":20},{"id":"dinonosis-plus","ar":"دينونوسيس بلس","en":"Dinonosis Plus","conc":"","form":"قرص","price":53,"disc":20},{"id":"dueceptiol","ar":"ديوسيبتيول","en":"Dueceptiol","conc":"","form":"قرص","price":39.5,"disc":20,"note":"Drug Eye بيعرض 30 للشريط. السعر المنشور هنا 39.5."},{"id":"sogestedin","ar":"سوجستدين","en":"Sogestedin","conc":"0.075 مجم","form":"قرص","price":51,"disc":20},{"id":"sevoflurane-100","ar":"سيفوفلوران","en":"Sevoflurane 100%","conc":"","form":"سائل استنشاق 100 مل","price":1829,"disc":20,"note":"السعر لعلبة 100 مل. Drug Eye بيعرض علبة 250 مل بـ3715."},{"id":"favibrivix","ar":"فافيبرفيكس","en":"Favibrivix","conc":"200 مجم","form":"قرص","price":203,"disc":20},{"id":"valgestril","ar":"فالجستريل","en":"Valgestril","conc":"","form":"21 قرص","price":34,"disc":20},{"id":"femovinia","ar":"فيموفينيا","en":"Femovinia","conc":"2.5 مجم","form":"قرص","price":28,"disc":20},{"id":"phenytoin-ait","ar":"فينيتوين - إيه آي تي","en":"Phenytoin - AIT","conc":"40 مجم/150 مل","form":"بخاخ","price":63,"disc":20},{"id":"cardiocare","ar":"كارديوكير","en":"Cardiocare","conc":"2.5 مجم","form":"كبسول","price":15,"disc":20},{"id":"calcitonium","ar":"كالسيتونيوم","en":"Calcitonium","conc":"200 i.u. actuation","form":"بخاخ","price":155,"disc":20},{"id":"calcitonium-100-i-u-ml","ar":"كالسيتونيوم 100 وحدة دولية/مل","en":"Calcitonium 100 I.U/ml","conc":"100 i.u. ml","form":"حقن","price":105,"disc":20},{"id":"calcitonium-50-i-u-ml","ar":"كالسيتونيوم 50 وحدة دولية/مل","en":"Calcitonium 50 I.U/ml","conc":"50 i.u. ml","form":"حقن","price":87.8,"disc":20},{"id":"qualadim-25-mg","ar":"كوالاديم 25 مجم","en":"Qualadim 25 mg","conc":"25 مجم/1.112 مل","form":"حقن","price":82,"disc":20},{"id":"colosalazine-ec","ar":"كولوسالازين-إي سي","en":"COLOSALAZINE-EC","conc":"500 مجم","form":"قرص","price":67,"disc":20},{"id":"cona-adione","ar":"كونا-أديون","en":"CONA-ADIONE","conc":"10 مجم","form":"قرص للمضغ","price":63,"disc":20,"note":"العلبة 30 قرص. علبة 100 قرص بـ83."},{"id":"lactevenor","ar":"لاكتيفنور","en":"Lactevenor","conc":"0.03 مجم","form":"قرص","price":25,"disc":20},{"id":"levoradiol","ar":"ليفوراديول","en":"Levoradiol","conc":"","form":"قرص","price":9,"disc":20},{"id":"microgenest","ar":"مايكروجينيست","en":"Microgenest","conc":"","form":"قرص","price":23,"disc":20},{"id":"mozanglic","ar":"موزانجليك","en":"Mozanglic","conc":"","form":"قرص","price":83.5,"disc":20},{"id":"methylopred-4mg","ar":"ميثيلوبريد","en":"Methylopred 4mg","conc":"4 مجم","form":"قرص","price":10,"disc":20},{"id":"methylopred-8mg","ar":"ميثيلوبريد","en":"Methylopred 8mg","conc":"8 مجم","form":"قرص","price":16,"disc":20},{"id":"nogestrel-1-5-mg","ar":"نوجيسترل 1.5 مجم","en":"Nogestrel 1.5 mg","conc":"1.5 مجم","form":"قرص","price":240,"disc":20},{"id":"nogestrel-0-75-mg","ar":"نوجيستريل","en":"Nogestrel 0.75 mg","conc":"0.75 مجم","form":"قرص","price":19,"disc":20},{"id":"norsolone","ar":"نورسلون","en":"Norsolone","conc":"5 مجم","form":"قرص","price":26.5,"disc":20},{"id":"norigyncin","ar":"نوريجينسين","en":"Norigyncin","conc":"","form":"حقن","price":31,"disc":20},{"id":"nestrolest","ar":"نيسترولست","en":"Nestrolest","conc":"0.5 مجم","form":"قرص","price":14.5,"disc":20},{"id":"hypothyronor-150-mcg","ar":"هايبوتايرونور 150 ميكروجرام","en":"Hypothyronor 150 mcg","conc":"150 ميكروجرام","form":"قرص","price":54.5,"disc":20,"note":"Drug Eye بيعرض 96. السعر المنشور هنا 54.5."},{"id":"hypothyronor-50-mcg","ar":"هايبوتيرونور 50 ميكروجرام","en":"Hypothyronor 50 mcg","conc":"50 ميكروجرام","form":"قرص","price":39,"disc":20,"note":"Drug Eye بيعرض 53. السعر المنشور هنا 39."},{"id":"hypothyronor-100-mcg","ar":"هيبوثيرونور 100 ميكروغرام","en":"Hypothyronor 100 mcg","conc":"100 ميكروجرام","form":"قرص","price":45,"disc":20,"note":"Drug Eye بيعرض 75. السعر المنشور هنا 45."},{"id":"hypothyronor-25-mcg","ar":"هيبوثيرونور 25 ميكروجرام","en":"Hypothyronor 25 mcg","conc":"25 ميكروجرام","form":"قرص","price":39,"disc":20},{"id":"healosol","ar":"هيلوسول","en":"Healosol 2%","conc":"","form":"150 مل بخاخ","price":87,"disc":20}];
+
+  var CUSTOM = '__custom';
+  var KEY = 'acd-public-overrides.v1';
+  var QUICK = ['omega-ait', 'ovagestone', 'indomethacin-ait', 'valgestril', 'progesterone-ait-100-mg-2ml'];
+  var DISCOUNTS = ['10', '15', '20', '25', '30', '35', '40', '45', '50'];
+
+  function $(id) { return document.getElementById(id); }
+
+  function money(value) {
+    if (!isFinite(value)) return '0 ج.م';
+    var rounded = Math.round(value * 100) / 100;
+    return rounded.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج.م';
+  }
+  function blankZero(value) {
+    if (value === '') return '';
+    var n = Number(value);
+    if (!isFinite(n)) return value;
+    return n === 0 ? '' : value;
+  }
+  function plain(value) {
+    if (!isFinite(value)) return '';
+    return String(Math.round(value * 100) / 100);
+  }
+  function percent(value) {
+    if (!isFinite(value)) return '0٪';
+    return (Math.round(value * 10) / 10).toFixed(1) + '٪';
+  }
+  function meta(item) {
+    return [item.conc, item.form].filter(Boolean).join(' · ');
+  }
+
+  /*ACD-CORE-START*/
+  function compute(input) {
+    var boxes = Math.max(0, Number(input.qty) || 0);
+    var unitPrice = Math.max(0, Number(input.price) || 0);
+    var publicPrice = Math.max(0, Number(input.pub) || 0);
+    var discount = Math.min(100, Math.max(0, Number(input.disc) || 0));
+    var freeBoxes = Math.max(0, Number(input.bonus) || 0);
+    var cashRate = Math.min(100, Math.max(0, Number(input.cashRate) || 0));
+    var delivered = boxes + freeBoxes;
+    var gross = boxes * unitPrice;
+    var discountValue = (gross * discount) / 100;
+    var net = gross - discountValue;
+    var costPerBox = delivered > 0 ? net / delivered : 0;
+    var pharmacyCost = unitPrice * (1 - discount / 100);
+    var hasPaid = boxes > 0;
+    var profitPerBox = hasPaid ? publicPrice - costPerBox : 0;
+    var profitOrder = hasPaid ? publicPrice * delivered - net : 0;
+    var markupPct = net > 0 ? (profitOrder / net) * 100 : 0;
+    var salesValue = publicPrice * delivered;
+    var marginPct = salesValue > 0 ? (profitOrder / salesValue) * 100 : 0;
+    var savingsPerBox = hasPaid && unitPrice > 0 ? unitPrice - costPerBox : 0;
+    var effectiveDiscount = hasPaid && unitPrice > 0 ? (1 - costPerBox / unitPrice) * 100 : 0;
+    var cashBoxes = boxes > 0 && cashRate > 0 ? (boxes * cashRate) / 100 : 0;
+    return {
+      boxes: boxes, unitPrice: unitPrice, publicPrice: publicPrice, discount: discount,
+      freeBoxes: freeBoxes, cashRate: cashRate, delivered: delivered, gross: gross,
+      discountValue: discountValue, net: net, costPerBox: costPerBox, pharmacyCost: pharmacyCost,
+      hasPaid: hasPaid, profitPerBox: profitPerBox, profitOrder: profitOrder, markupPct: markupPct,
+      salesValue: salesValue, marginPct: marginPct, savingsPerBox: savingsPerBox,
+      effectiveDiscount: effectiveDiscount, cashBoxes: cashBoxes
+    };
+  }
+  /*ACD-CORE-END*/
+
+  var state = {
+    selectedId: 'omega-ait',
+    customName: '',
+    query: '',
+    picker: false,
+    qty: '10',
+    bonus: '',
+    cashRate: '',
+    edits: {},
+    overrides: {}
+  };
+
+  var storageOK = true;
+  try {
+    var raw = window.localStorage.getItem(KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') state.overrides = parsed;
+    }
+  } catch (err) {
+    storageOK = false;
+  }
+
+  function saveOverrides() {
+    if (!storageOK) return;
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(state.overrides));
+    } catch (err) {
+      storageOK = false;
+      renderSaveMsg();
+    }
+  }
+
+  function item() {
+    for (var i = 0; i < CATALOG.length; i++) {
+      if (CATALOG[i].id === state.selectedId) return CATALOG[i];
+    }
+    return null;
+  }
+  function stored() {
+    return state.overrides[state.selectedId];
+  }
+  function currentPrice() {
+    var it = item();
+    var st = stored();
+    if (state.edits.price !== undefined) return state.edits.price;
+    if (st && st.price !== undefined) return st.price;
+    return it ? String(it.price) : '';
+  }
+  function currentPub() {
+    var it = item();
+    var st = stored();
+    if (state.edits.pub !== undefined) return state.edits.pub;
+    if (st && st.pub !== undefined) return st.pub;
+    if (st && st.price !== undefined) return st.price;
+    return it ? String(it.price) : '';
+  }
+  function currentDisc() {
+    var it = item();
+    var st = stored();
+    if (state.edits.disc !== undefined) return state.edits.disc;
+    if (st && st.disc !== undefined) return st.disc;
+    return String(it ? it.disc : 20);
+  }
+  function displayName() {
+    var it = item();
+    if (it) return it.ar;
+    return state.customName.trim() || 'صنف مخصص';
+  }
+
+  function select(id) {
+    state.selectedId = id;
+    state.edits = {};
+    state.picker = false;
+    render();
+  }
+  function patch(p) {
+    for (var k in p) {
+      if (Object.prototype.hasOwnProperty.call(p, k)) state.edits[k] = p[k];
+    }
+    var st = state.overrides[state.selectedId] || {};
+    for (var k2 in p) {
+      if (Object.prototype.hasOwnProperty.call(p, k2)) st[k2] = p[k2];
+    }
+    state.overrides[state.selectedId] = st;
+    saveOverrides();
+    renderResults();
+    renderPicked();
+  }
+  function resetPrice() {
+    state.edits = {};
+    delete state.overrides[state.selectedId];
+    saveOverrides();
+    render();
+  }
+
+  function renderHeader() {
+    $('hdFact').textContent = CATALOG.length + ' صنف بأسعار منشورة';
+  }
+
+  function renderPicked() {
+    var it = item();
+    $('pickedName').textContent = displayName();
+    $('pickedMeta').textContent = it ? meta(it) : 'صنف بره القائمة، اكتب اسمه وسعره';
+    var note = $('pickedNote');
+    if (it && it.note) {
+      note.textContent = it.note;
+      note.hidden = false;
+    } else {
+      note.textContent = '';
+      note.hidden = true;
+    }
+    var st = stored();
+    $('resetBtn').hidden = !(state.edits.price !== undefined || (st && st.price !== undefined));
+    $('customWrap').hidden = !!it;
+    $('togglePicker').textContent = state.picker ? 'اقفل القائمة' : 'غيّر الصنف';
+  }
+
+  function renderQuick() {
+    var box = $('quick');
+    box.hidden = state.picker;
+    if (state.picker) return;
+    var html = '';
+    for (var i = 0; i < QUICK.length; i++) {
+      var entry = null;
+      for (var j = 0; j < CATALOG.length; j++) if (CATALOG[j].id === QUICK[i]) entry = CATALOG[j];
+      if (!entry) continue;
+      html += '<button type="button" class="chip' + (state.selectedId === entry.id ? ' is-on' : '') + '" data-pick="' + entry.id + '">' + entry.ar + '</button>';
+    }
+    box.innerHTML = html;
+  }
+
+  function filtered() {
+    var q = state.query.trim().toLowerCase();
+    if (!q) return CATALOG;
+    return CATALOG.filter(function (entry) {
+      return entry.ar.indexOf(q) !== -1 || entry.en.toLowerCase().indexOf(q) !== -1 || entry.conc.indexOf(q) !== -1;
+    });
+  }
+
+  function renderPicker() {
+    var wrap = $('picker');
+    wrap.hidden = !state.picker;
+    if (!state.picker) return;
+    var list = filtered();
+    $('count').textContent = list.length + ' من ' + CATALOG.length + ' صنف';
+    if (list.length === 0) {
+      $('list').innerHTML = '<p class="cap" style="padding:10px 12px">مفيش صنف بالاسم ده. استخدم «صنف مش في القائمة».</p>';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var entry = list[i];
+      html += '<button type="button" class="item' + (entry.id === state.selectedId ? ' is-on' : '') + '" data-pick="' + entry.id + '">' +
+        '<span class="item-name">' + entry.ar + '</span>' +
+        '<span class="item-meta">' + meta(entry) + '</span>' +
+        '<span class="item-price">' + money(entry.price) + '</span>' +
+        '</button>';
+    }
+    $('list').innerHTML = html;
+  }
+
+  function renderDiscChips() {
+    var disc = blankZero(currentDisc());
+    var html = '';
+    for (var i = 0; i < DISCOUNTS.length; i++) {
+      var value = DISCOUNTS[i];
+      html += '<button type="button" class="chip' + (disc === value ? ' is-on' : '') + '" data-disc="' + value + '">' + value + '٪</button>';
+    }
+    $('discChips').innerHTML = html;
+  }
+
+  function setInput(el, value) {
+    if (!el) return;
+    if (document.activeElement === el) return;
+    if (el.value !== value) el.value = value;
+  }
+
+  function syncInputs() {
+    setInput($('f-price'), blankZero(currentPrice()));
+    setInput($('f-pub'), blankZero(currentPub()));
+    setInput($('f-qty'), state.qty);
+    setInput($('f-disc'), blankZero(currentDisc()));
+    setInput($('f-cash'), state.cashRate);
+    setInput($('f-bonus'), state.bonus);
+    if (document.activeElement !== $('customName') && $('customName').value !== state.customName) {
+      $('customName').value = state.customName;
+    }
+    if (document.activeElement !== $('query') && $('query').value !== state.query) {
+      $('query').value = state.query;
+    }
+  }
+
+  function cashHint(c) {
+    if (c.boxes > 0 && c.cashRate > 0) {
+      return plain(c.cashRate) + '٪ من ' + plain(c.boxes) + ' علبة مدفوعة = ' + plain(c.cashBoxes) + ' علبة. تحويل بس، مش بيتخصم من الطلب ومش بيتضاف على البونص.';
+    }
+    if (c.boxes > 0) return 'اكتب نسبة الخصم النقدي، وهنحولها لعدد علب. التحويل لوحده ومش بيغيّر الصافي.';
+    return 'اكتب عدد العلب الأول، وبعدها نحول الخصم النقدي لعلب.';
+  }
+
+  function rowsHtml(c) {
+    var rows = [];
+    rows.push(['الإجمالي قبل الخصم', '', money(c.gross)]);
+    rows.push(['قيمة الخصم (' + c.discount + '٪)', '', money(c.discountValue)]);
+    rows.push(['العلب المستلمة', c.freeBoxes > 0 ? plain(c.boxes) + ' مدفوعة و' + plain(c.freeBoxes) + ' بونص' : '', plain(c.delivered) + ' علبة']);
+    if (c.freeBoxes > 0) rows.push(['البونص', 'علب مجاناً زيادة على المدفوعة', plain(c.freeBoxes) + ' علبة مجاناً']);
+    rows.push(['ربح الصيدلية من العلبة', 'بعد الخصم والبونص', money(c.profitPerBox)]);
+    rows.push(['هامش الربح من البيع', 'الربح ÷ سعر البيع', percent(c.marginPct)]);
+    rows.push(['الربح كنسبة من التكلفة', 'الربح ÷ الصافي اللي بتدفعه الصيدلية', percent(c.markupPct)]);
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+      html += '<div class="row"><dt class="row-name">' + rows[i][0] +
+        (rows[i][1] ? '<span class="row-detail">' + rows[i][1] + '</span>' : '') +
+        '</dt><dd class="row-value">' + rows[i][2] + '</dd></div>';
+    }
+    return html;
+  }
+
+  function current() {
+    return compute({
+      qty: state.qty,
+      price: currentPrice(),
+      pub: currentPub(),
+      disc: currentDisc(),
+      bonus: state.bonus,
+      cashRate: state.cashRate
+    });
+  }
+
+  function renderResults() {
+    var c = current();
+    $('netValue').textContent = money(c.net);
+    $('netSub').textContent = plain(c.delivered) + ' علبة' + (c.freeBoxes > 0 ? ' (' + plain(c.boxes) + ' مدفوعة + ' + plain(c.freeBoxes) + ' بونص)' : '');
+    $('unitValue').textContent = money(c.costPerBox);
+    $('unitSub').textContent = 'الصافي ÷ ' + plain(c.delivered) + ' علبة';
+    $('effValue').textContent = percent(c.effectiveDiscount);
+    $('effSub').textContent = c.unitPrice > 0 ? 'توفير ' + money(c.savingsPerBox) + ' من ' + money(c.unitPrice) : 'من سعر العلبة قبل الخصم';
+    $('pharmValue').textContent = money(c.pharmacyCost);
+    $('pharmSub').textContent = c.discount + '٪ خصم';
+    $('profitValue').textContent = money(c.profitOrder);
+    $('unitCellValue').textContent = money(c.costPerBox);
+    $('unitCellSub').textContent = 'الصافي ÷ ' + plain(c.delivered) + ' علبة';
+    $('rows').innerHTML = rowsHtml(c);
+    $('cashBoxes').textContent = c.cashBoxes > 0 ? plain(c.cashBoxes) + ' علبة' : 'مش محسوب';
+    $('cashHint').textContent = cashHint(c);
+    renderDiscChips();
+  }
+
+  function renderSaveMsg() {
+    var el = $('saveMsg');
+    if (!storageOK) {
+      el.textContent = 'التعديلات مش هتتحفظ على الجهاز ده، وبتشتغل في الصفحة بس.';
+      el.hidden = false;
+    } else {
+      el.hidden = true;
+      el.textContent = '';
+    }
+  }
+
+  function render() {
+    renderHeader();
+    renderPicked();
+    renderQuick();
+    renderPicker();
+    syncInputs();
+    renderResults();
+    renderSaveMsg();
+  }
+
+  function summaryText() {
+    var c = current();
+    var lines = [
+      displayName(),
+      'سعر العلبة: ' + money(c.unitPrice),
+      'الكمية: ' + plain(c.boxes) + ' علبة',
+      'الخصم: ' + c.discount + '٪'
+    ];
+    if (c.cashRate > 0) lines.push('الخصم النقدي للتحويل: ' + plain(c.cashRate) + '٪ (يعادل ' + plain(c.cashBoxes) + ' علبة)');
+    lines.push(c.freeBoxes > 0 ? 'البونص: ' + plain(c.freeBoxes) + ' علبة مجاناً' : 'من غير بونص');
+    lines.push('الإجمالي قبل الخصم: ' + money(c.gross));
+    lines.push('قيمة الخصم: ' + money(c.discountValue));
+    lines.push('الصافي: ' + money(c.net));
+    lines.push('تكلفة العلبة بعد الخصم: ' + money(c.pharmacyCost));
+    lines.push('تكلفة العلبة الواحدة بعد الخصم والبونص: ' + money(c.costPerBox));
+    lines.push('خصم العلبة بعد البونص: ' + percent(c.effectiveDiscount));
+    lines.push('ربح الصيدلية من الطلب: ' + money(c.profitOrder));
+    lines.push('هامش الربح من البيع: ' + percent(c.marginPct));
+    lines.push('الربح كنسبة من التكلفة: ' + percent(c.markupPct));
+    return lines.join('\n');
+  }
+
+  function copySummary() {
+    var text = summaryText();
+    var btn = $('copyBtn');
+    function done(ok) {
+      btn.textContent = ok ? 'اتنسخ' : 'مش قادر أنسخ، حدّد النص يدوي';
+      window.setTimeout(function () { btn.textContent = 'انسخ الحساب'; }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+    } else {
+      fallback();
+    }
+    function fallback() {
+      try {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', 'readonly');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(area);
+        done(ok);
+      } catch (err) {
+        done(false);
+      }
+    }
+  }
+
+  function zeroGuard(el) {
+    if (el.value.trim() !== '' && Number(el.value) === 0) el.value = '';
+  }
+
+  $('f-price').addEventListener('input', function () {
+    zeroGuard(this);
+    state.edits.price = this.value;
+    var st = state.overrides[state.selectedId] || {};
+    st.price = this.value;
+    state.overrides[state.selectedId] = st;
+    saveOverrides();
+    renderResults();
+    renderPicked();
+  });
+  $('f-pub').addEventListener('input', function () {
+    zeroGuard(this);
+    state.edits.pub = this.value;
+    var st = state.overrides[state.selectedId] || {};
+    st.pub = this.value;
+    state.overrides[state.selectedId] = st;
+    saveOverrides();
+    renderResults();
+  });
+  $('f-qty').addEventListener('input', function () {
+    zeroGuard(this);
+    state.qty = this.value;
+    renderResults();
+  });
+  $('f-disc').addEventListener('input', function () {
+    zeroGuard(this);
+    state.edits.disc = this.value;
+    var st = state.overrides[state.selectedId] || {};
+    st.disc = this.value;
+    state.overrides[state.selectedId] = st;
+    saveOverrides();
+    renderResults();
+  });
+  $('f-cash').addEventListener('input', function () {
+    zeroGuard(this);
+    state.cashRate = this.value;
+    renderResults();
+  });
+  $('f-bonus').addEventListener('input', function () {
+    zeroGuard(this);
+    state.bonus = this.value;
+    renderResults();
+  });
+  $('customName').addEventListener('input', function () {
+    state.customName = this.value;
+    renderPicked();
+  });
+  $('query').addEventListener('input', function () {
+    state.query = this.value;
+    renderPicker();
+  });
+  $('togglePicker').addEventListener('click', function () {
+    state.picker = !state.picker;
+    render();
+  });
+  $('customBtn').addEventListener('click', function () {
+    select(CUSTOM);
+  });
+  $('resetBtn').addEventListener('click', resetPrice);
+  $('copyBtn').addEventListener('click', copySummary);
+
+  document.addEventListener('click', function (event) {
+    var target = event.target.closest ? event.target.closest('[data-pick]') : null;
+    if (target) {
+      select(target.getAttribute('data-pick'));
+      return;
+    }
+    var disc = event.target.closest ? event.target.closest('[data-disc]') : null;
+    if (disc) {
+      patch({ disc: disc.getAttribute('data-disc') });
+      syncInputs();
+    }
+  });
+
+  (function deepLink() {
+    var params = new URLSearchParams(window.location.search);
+    var id = params.get('id');
+    if (id) state.selectedId = id;
+    var p = params.get('p');
+    if (p !== null && p !== '') { state.edits.price = p; state.overrides[state.selectedId] = Object.assign({}, state.overrides[state.selectedId] || {}, { price: p }); }
+    var pub = params.get('pub');
+    if (pub !== null && pub !== '') { state.edits.pub = pub; state.overrides[state.selectedId] = Object.assign({}, state.overrides[state.selectedId] || {}, { pub: pub }); }
+    var d = params.get('d');
+    if (d !== null && d !== '') { state.edits.disc = d; state.overrides[state.selectedId] = Object.assign({}, state.overrides[state.selectedId] || {}, { disc: d }); }
+    var q = params.get('q');
+    if (q !== null && q !== '') state.qty = q;
+    var c = params.get('c');
+    if (c !== null && c !== '') state.cashRate = c;
+    var b = params.get('b');
+    if (b !== null && b !== '') state.bonus = b;
+  })();
+
+  render();
+})();
+</script>
+</body>
+</html>
